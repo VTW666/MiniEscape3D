@@ -33,6 +33,12 @@ public class LoginUI : MonoBehaviour
     {
         game = GetComponent<MiniEscapeGame>();
         font = Resources.Load<Font>("SimHei");
+        if (font == null)
+        {
+            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            Debug.LogWarning("[MiniEscape3D] LoginUI: SimHei 不可用，回退到 Arial");
+        }
+        Debug.Log("[MiniEscape3D] LoginUI.Awake font=" + (font != null ? font.name : "NULL"));
         BuildInterface();
         ShowLogin();
     }
@@ -59,10 +65,17 @@ public class LoginUI : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280f, 720f);
 
-        if (FindObjectOfType<EventSystem>() == null)
+        EventSystem existingEs = FindObjectOfType<EventSystem>();
+        if (existingEs == null)
         {
             GameObject es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             es.transform.SetParent(transform, false);
+            Debug.Log("[MiniEscape3D] LoginUI: 新建 EventSystem");
+        }
+        else if (existingEs.GetComponent<StandaloneInputModule>() == null)
+        {
+            existingEs.gameObject.AddComponent<StandaloneInputModule>();
+            Debug.Log("[MiniEscape3D] LoginUI: 补齐 StandaloneInputModule");
         }
 
         // 全屏半透明遮罩：挡住游戏画面，点击不会穿透到场景
@@ -147,6 +160,7 @@ public class LoginUI : MonoBehaviour
         string name = regName.text.Trim();
         string pwd = regPassword.text;
         string pwd2 = regPassword2.text;
+        Debug.Log("[MiniEscape3D] LoginUI.DoRegister name='" + name + "' pwdLen=" + pwd.Length + " confirmLen=" + pwd2.Length);
         if (name.Length < 3 || name.Length > 16)
         {
             regHint.text = "用户名长度需为 3-16 字符";
@@ -187,6 +201,7 @@ public class LoginUI : MonoBehaviour
 
     private void EnterGame(string playerName)
     {
+        Debug.Log("[MiniEscape3D] LoginUI.EnterGame player=" + playerName + " gameRef=" + (game != null));
         loginCanvas.SetActive(false);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -263,21 +278,29 @@ public class LoginUI : MonoBehaviour
 
         Text placeholderText = MakeText(go.transform, "Placeholder", Vector2.zero, new Vector2(410f, 44f),
             placeholder, 18, TextAnchor.MiddleLeft, new Color(1f, 1f, 1f, 0.35f));
-        placeholderText.rectTransform.offsetMin = new Vector2(15f, 5f);
-        placeholderText.rectTransform.offsetMax = new Vector2(-15f, -5f);
-
         Text valueText = MakeText(go.transform, "Text", Vector2.zero, new Vector2(410f, 44f),
             "", 18, TextAnchor.MiddleLeft, Color.white);
-        valueText.rectTransform.offsetMin = new Vector2(15f, 5f);
-        valueText.rectTransform.offsetMax = new Vector2(-15f, -5f);
+
+        // 用锚点拉伸方式布局，避免 offsetMin/Max 与 sizeDelta 冲突导致尺寸为负。
+        Stretch(placeholderText.rectTransform, 15f, 5f, -15f, -5f);
+        Stretch(valueText.rectTransform, 15f, 5f, -15f, -5f);
 
         InputField field = go.AddComponent<InputField>();
         field.targetGraphic = bg;
         field.placeholder = placeholderText;
         field.textComponent = valueText;
         field.characterLimit = 32;
+        field.interactable = true;
         if (password) field.contentType = InputField.ContentType.Password;
         return field;
+    }
+
+    private static void Stretch(RectTransform rt, float left, float bottom, float right, float top)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(left, bottom);
+        rt.offsetMax = new Vector2(right, top);
     }
 
     private void MakeButton(Transform parent, string name, Vector2 pos, Vector2 size,
@@ -290,7 +313,11 @@ public class LoginUI : MonoBehaviour
         colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
         colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
         button.colors = colors;
-        button.onClick.AddListener(action);
+        button.onClick.AddListener(() =>
+        {
+            Debug.Log("[MiniEscape3D] LoginUI: 按钮 " + name + " 被点击");
+            action();
+        });
         MakeText(go.transform, "Label", Vector2.zero, size, label, 22, TextAnchor.MiddleCenter, Color.white);
     }
 }
