@@ -7583,7 +7583,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 4.2
   sprintSpeed: 6.5
-  lookSensitivity: 0.12
+  lookSensitivity: 0.28
   gravity: -20
   jumpHeight: 1.05
 --- !u!4 &1663861094
