@@ -30,11 +30,12 @@ public class MiniEscapeGame : MonoBehaviour
     private bool knowsCode;
     private int orbs;
     private bool won;
+    private bool loggedIn;
     private float startTime;
     private float elapsed;
     private Coroutine messageRoutine;
 
-    public bool InputBlocked => (keypadPanel != null && keypadPanel.activeSelf) || won;
+    public bool InputBlocked => !loggedIn || (keypadPanel != null && keypadPanel.activeSelf) || won;
     public bool HasKey => hasKey;
     public int OrbsCollected => orbs;
 
@@ -44,15 +45,30 @@ public class MiniEscapeGame : MonoBehaviour
         startTime = Time.time;
         // Ensure the UI font fix runs even though the scene was built before this script existed.
         if (GetComponent<FixUIFont>() == null) gameObject.AddComponent<FixUIFont>();
+        // 登录界面同样动态挂载，无需修改已保存的场景文件。
+        if (GetComponent<LoginUI>() == null) gameObject.AddComponent<LoginUI>();
         BindKeypadButtons();
         if (keypadPanel != null) keypadPanel.SetActive(false);
         if (winPanel != null) winPanel.SetActive(false);
         SetObjective("找到黄铜钥匙，打开第一道门");
-        ShowMessage("WASD 移动 · 鼠标环视 · E 交互 · Shift 疾跑 · Esc 释放鼠标");
+    }
+
+    /// <summary>由 LoginUI 在登录成功后调用：解除输入锁、重置计时、显示欢迎语。</summary>
+    public void OnLoginSuccess(string playerName)
+    {
+        if (loggedIn) return;
+        loggedIn = true;
+        startTime = Time.time;
+        elapsed = 0f;
+        if (firstPersonController != null) firstPersonController.LockCursor();
+        ShowMessage("欢迎，" + playerName + "！WASD 移动 · E 交互 · Shift 疾跑");
     }
 
     private void Update()
     {
+        // 登录界面显示期间不处理任何游戏输入与计时。
+        if (!loggedIn) return;
+
         if (won)
         {
             if (Input.GetKeyDown(KeyCode.R)) RestartGame();
