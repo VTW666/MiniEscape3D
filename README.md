@@ -4,6 +4,7 @@
 
 ## 玩法
 
+0. 启动后先进入登录界面：可以注册新账号、用已有账号登录，或点"以游客身份进入"直接开始。
 1. 在第一间房找到黄铜钥匙，按 `E` 拾取，打开第一道门。
 2. 第二间房桌上有一张纸条，密码是 `314`；走到第二道门前按 `E` 打开密码盘，输入 `314`。
 3. 第三间房收集 3 颗能量球，回到出口按 `E` 开门。
@@ -27,6 +28,7 @@
 - `Assets/Scripts/DoorController.cs`：门与交互提示
 - `Assets/Scripts/KeyPickup.cs` / `NotePickup.cs` / `OrbPickup.cs`：收集物
 - `Assets/Scripts/ExitZone.cs`：通关触发区
+- `Assets/Scripts/LoginUI.cs`：登录 / 注册界面（本地账号，`PlayerPrefs` + MD5 摘要）
 - `Assets/Editor/EscapeRoomSceneBuilder.cs`：一键重建场景的编辑器脚本
 - `Assets/Editor/EscapeRoomValidator.cs`：场景自检脚本
 
