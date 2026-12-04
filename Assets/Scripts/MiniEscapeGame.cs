@@ -42,6 +42,8 @@ public class MiniEscapeGame : MonoBehaviour
     {
         Instance = this;
         startTime = Time.time;
+        // Ensure the UI font fix runs even though the scene was built before this script existed.
+        if (GetComponent<FixUIFont>() == null) gameObject.AddComponent<FixUIFont>();
         BindKeypadButtons();
         if (keypadPanel != null) keypadPanel.SetActive(false);
         if (winPanel != null) winPanel.SetActive(false);

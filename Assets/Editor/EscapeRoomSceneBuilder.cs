@@ -112,17 +112,21 @@ public static class EscapeRoomSceneBuilder
 
     private static Font GetOrCreateFont()
     {
-        const string path = "Assets/Fonts/ChineseUI.asset";
-        Font existing = AssetDatabase.LoadAssetAtPath<Font>(path);
-        if (existing != null)
-        {
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-            return existing;
-        }
-        Font font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 16);
-        AssetDatabase.CreateAsset(font, path);
-        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-        return AssetDatabase.LoadAssetAtPath<Font>(path);
+        // Prefer a real imported TTF file. CreateDynamicFontFromOSFont saved as an
+        // .asset loses its font data on scene serialization, leaving all UI text blank.
+        const string ttfPath = "Assets/Fonts/SimHei.ttf";
+        AssetDatabase.ImportAsset(ttfPath, ImportAssetOptions.ForceUpdate);
+        Font ttfFont = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+        if (ttfFont != null) return ttfFont;
+
+        // Fallback: Unity built-in Arial (digits work, Chinese may not).
+        Font builtin = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        if (builtin != null) return builtin;
+
+        const string legacyPath = "Assets/Fonts/ChineseUI.asset";
+        Font legacy = AssetDatabase.LoadAssetAtPath<Font>(legacyPath);
+        if (legacy != null) return legacy;
+        return Font.CreateDynamicFontFromOSFont("Arial", 16);
     }
 
     private static Material MakeMaterial(string name, Color color)
